@@ -51,7 +51,7 @@ These are plain contracts with no proxy, built with solc 0.8.27 and OpenZeppelin
 
 | Code | Reports |
 |---|---|
-| usUSDrf, exit desks, exit router | No audit and no internal review yet. 33 fork tests, a loan-limit study and a test on a copy of Ethereum ([10](10-testing.md)). |
+| usUSDrf, exit desks, exit router | No audit and no internal review yet. 34 fork tests, a loan-limit study and a test on a copy of Ethereum ([10](10-testing.md)). |
 | Builds 1 to 3 | No external audit. Internal reviews Oct 24 to Nov 18: 91 findings (3 H, 7 M, 39 L, 42 I), all H fixed; register in [`AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/AUDIT-NOTES.md) section 8. Slither Oct 28. |
 | Euler Vault Kit | [`euler-vault-kit/audits`](https://github.com/euler-xyz/euler-vault-kit/tree/master/audits): Certora, ChainSecurity, Spearbit, OpenZeppelin, Omniscia, Enigma Dark, yAudit, Cantina |
 | Euler price adapters | [`euler-price-oracle/audits`](https://github.com/euler-xyz/euler-price-oracle/tree/master/audits): ChainSecurity, OpenZeppelin, Spearbit, Omniscia, yAudit, BailSec, Electisec, Cantina |

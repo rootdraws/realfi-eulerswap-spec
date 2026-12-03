@@ -35,7 +35,7 @@ owner is not chosen yet.
 
 | Who | Can | Cannot |
 |---|---|---|
-| The AlphaGrowth Safe, as each desk's admin | Everything the executor can, take out parked sUSDrf and leftover USDrf, and replace the executor | Take out collateral while the desk owes USDrf |
+| The AlphaGrowth Safe, as each desk's admin | Everything the executor can, take out parked sUSDrf and the USDrf margin the desk keeps in usUSDrf, and replace the executor | Take out collateral while the desk owes USDrf |
 | The executor, a key the admin replaces (the deployer at first) | Park sUSDrf as the desk's collateral, start its unstakes, settle its loan, and open its pool once | Take anything out of the desk |
 | The AlphaGrowth Safe, as the wrapper's governor | Set the wrapper's caps and settings, and each USDrf vault's LTV against it | Move the desks' usUSDrf |
 | Anyone | Sell sUSDrf to a desk's pool, directly or through the exit router, and claim matured unstakes into usUSDrf | Buy sUSDrf from a desk's pool |

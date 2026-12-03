@@ -75,6 +75,17 @@ While RealFi pauses unstake requests, the desks refuse sales.
 The desks use no instant unstake. Their loans raise USDrf utilization in both clusters, and each desk can borrow only
 the idle USDrf in its vault. RealFi must list usUSDrf, both desks, both pools and the exit router.
 
+## What an exit desk earns
+
+A seller gets 99.7% of the sUSDrf's value, while the whole sale unstakes and comes back at 100%. The loan to repay is the
+99.7% plus 7 days of interest, so the desk keeps 0.3% less the interest. On a fork, a 1,000 sUSDrf sale paid 997 USDrf,
+the loan grew to 997.32 USDrf, and 2.68 USDrf stayed with the desk.
+
+- Settle redeems exactly the loan, so the margin stays in usUSDrf as USDrf, split between the desks by their shares.
+- It counts as collateral from the moment the sale fills, so each sale slightly raises the next sale's limit.
+- Interest is 0.13% for the week at the USDrf vaults' kink and 0.48% at full use, which would take the whole margin.
+- The AlphaGrowth Safe takes the margin out once a desk owes nothing.
+
 ## How large an exit desk sale can be
 
 - Sent straight through Uniswap, a sale is checked by Euler before the desk wraps its sUSDrf. So it can borrow 90% of
