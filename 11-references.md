@@ -72,9 +72,9 @@ sub-account listed beside it.
 | RWA, sUSDrf <> USDC | `0xaE77E5B69Ef6BffaD81f9c1AE92E560Eb0D928a8` | `0x000000000000000000000000000000000000aA09` |
 | RWA, sUSDrf <> USDrf | `0x2E01bE201f33B7E70Ff6ba2C29d7641Cf6f768a8` | `0x000000000000000000000000000000000000Aa0A` |
 
-## usUSDrf and the exit desks
+## usUSDrf, the exit desks and pool A
 
-Deployed 2026-12-03. They wait on the AlphaGrowth Safe's batch and RealFi's listings.
+Deployed 2026-12-03. The desks wait on the AlphaGrowth Safe's batch; all of them wait on RealFi's listings.
 
 | Contract | Address |
 |---|---|
@@ -85,12 +85,14 @@ Deployed 2026-12-03. They wait on the AlphaGrowth Safe's batch and RealFi's list
 | RWA exit desk | [`0xDc164613B14c7A8f82933CeDd5958475Ac2A1358`](https://etherscan.io/address/0xDc164613B14c7A8f82933CeDd5958475Ac2A1358) |
 | RWA exit desk pool | [`0xa4f77ae815F2c3B6575c95d248f41bc217a928a8`](https://etherscan.io/address/0xa4f77ae815F2c3B6575c95d248f41bc217a928a8) |
 | Exit router | [`0xa44220Ee57Cb879bd842a24696Df06e398601d8F`](https://etherscan.io/address/0xa44220Ee57Cb879bd842a24696Df06e398601d8F) |
+| Pool A's contract | [`0x7e92cfa6b6CcAcE75D8A9562CDd13Fff1B81Ab40`](https://etherscan.io/address/0x7e92cfa6b6CcAcE75D8A9562CDd13Fff1B81Ab40) |
+| Pool A's EulerSwap pool | [`0x8f9761BA7B78059fAbB15BCaFA62cC9095E828A8`](https://etherscan.io/address/0x8f9761BA7B78059fAbB15BCaFA62cC9095E828A8) |
 
 ## Documents
 
 | Document | Where |
 |---|---|
-| usUSDrf: code, deploy steps and the Safe batch | [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/ced8356) |
+| usUSDrf: code, deploy steps and the Safe batch | [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/684db56) |
 | Audit notes, roles and findings | [`RealFiStructures/docs/AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/AUDIT-NOTES.md) |
 | Alerts and emergency controls | [`RealFiStructures/docs/RISK-ALERTS.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/RISK-ALERTS.md) |
 | Deploy parameters | [`RealFiStructures/docs/DEPLOY.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/DEPLOY.md) |

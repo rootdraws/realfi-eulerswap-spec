@@ -2,13 +2,12 @@
 
 Each pool runs EulerSwap v2 ([euler-xyz/euler-swap](https://github.com/euler-xyz/euler-swap/tree/dd936d2baaacb9064cf919b1fb45ecaa002d2751)
 at `dd936d2`) from Euler's factory
-[`0xD05213331221fAB8a3C387F2affBb605Bb04DF5F`](https://etherscan.io/address/0xD05213331221fAB8a3C387F2affBb605Bb04DF5F)
-on its own EVC sub-account.
+[`0xD05213331221fAB8a3C387F2affBb605Bb04DF5F`](https://etherscan.io/address/0xD05213331221fAB8a3C387F2affBb605Bb04DF5F),
+owned by a contract that holds the pool's Euler account and is the pool's hook.
 
 | Pool | Pair | Borrows from |
 |---|---|---|
-| RealFi | sUSDrf <> USDC | eUSDC-143 |
-| RWA | sUSDrf <> USDC | eUSDC-69 |
+| Pool A, RealFi cluster | sUSDrf <> USDC | eUSDC-143 |
 
 A sale of sUSDrf to a pool is paid with a loan. A purchase of sUSDrf from a pool repays it.
 
@@ -23,8 +22,9 @@ the borrow rate, and earns the fee and the carry too if it runs a pool.
 
 ## Splitting large orders across both clusters
 
-Fynd splits a large sale between the RealFi and RWA pools in one transaction, drawing on both USDC vaults. On the fork,
-800k sUSDrf sold for 1,008,667 USDC, a 0.30% cost that is the pool fee alone ([10](10-testing.md)).
+On the 2026-11-25 fork, Fynd split an 800k sUSDrf sale between a RealFi pool and an RWA pool in one transaction, drawing
+on both USDC vaults: it paid 1,008,667 USDC, a 0.30% cost that is the pool fee alone ([10](10-testing.md)). On mainnet
+only the RealFi cluster's pool A is built so far.
 
 ## Limits and required capital
 
@@ -45,18 +45,16 @@ sUSDrf:[^health]
 
 At 90%, the borrow limit, a 2.2% fall in Euler's sUSDrf price reaches liquidation.
 
-## Repaying the loans without buyers
+## Repaying pool A's loan without buyers
 
-| Loan | The pool's owner | Time |
-|---|---|---|
-| USDC | Unstakes, then redeems the USDrf for USDC | 7 days, or at once through RealFi's instant unstake list, plus RealFi Safe approval of the redemption, with no SLA ([`OPEN-ITEMS.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/OPEN-ITEMS.md) E7) |
-
-RealFi must list each pool and allowlist its owner first.
+Buyers of sUSDrf repay pool A's USDC loan. Without them, anyone can repay it straight into eUSDC-143, and the AlphaGrowth
+Safe then takes the freed sUSDrf out of pool A. Pool A cannot unstake its sUSDrf itself. RealFi must list pool A's
+contract and its pool before any sUSDrf moves.
 
 ## The exit desks
 
 Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/ced8356).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/684db56).
 
 | Desk | Borrows USDrf from |
 |---|---|
@@ -95,14 +93,20 @@ the loan grew to 997.32 USDrf, and 2.68 USDrf stayed with the desk.
 - Either way, a desk can owe about 9 times its parked sUSDrf in total.
 - The limits are 90% borrow and 92% liquidation, as for sUSDrf. Because each sale unstakes inside itself, RealFi owes
   a fixed amount of USDrf for everything a desk bought. On a fork a desk at 98% of its limit lost its lenders nothing
-  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/ced8356/docs/ltv-study.md)).
+  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/684db56/docs/ltv-study.md)).
 - RealFi pays at most 64 matured unstake requests per claim, so usUSDrf claims up to 8 times in one call. Fabio's notes
   (OPEN-ITEMS E4) record 64 as a cap on open requests; the live sUSDrf took 100 open requests from one address.
 
-## How a pool tracks RealFi's rate
+## How pool A tracks RealFi's rate
 
-A swap hook tracks RealFi's live rate with no keeper. EulerSwap calls its `getFee` on every swap
-([`QuoteLib.sol` L20-L29](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/libraries/QuoteLib.sol#L20-L29)), and its `afterSwap` moves the pool's price when the rate drifts. The shMON exit desk on Monad runs this today. The fork used a fixed price, a 0.30% fee
-and 100k sUSDrf per pool ([`Pools.s.sol`](sources/fork/script/Pools.s.sol)); the mainnet fee and owner are open.
+Pool A's contract owns its Euler account and is its pool's hook ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/684db56/src/SusdrfUsdcPool.sol)).
+It reads RealFi's live rate on every trade, counting one USDrf as one USDC.
+
+- A seller of sUSDrf gets the live rate less 0.3%, and a buyer pays the live rate plus 0.3%. Pool A never trades below
+  value in either direction, whichever way the rate moved.
+- The hook can only add a fee to the pool's fixed price. After a move, the first trade on the stale side may get a price
+  that favours pool A, and that trade moves the fixed price to the live rate.
+- Pool A keeps the sUSDrf it buys, for its buyers, so its loan moves with RealFi's rate. On a fork, fully borrowed and
+  hit by a 21% fall, its USDC lender (AlphaGrowth, 415 USDC) was $43.30 short.
 
 [^health]: Own sUSDrf = sUSDrf bought × (0.997 × pool price × debt price / (loan level × Euler's sUSDrf price) − 1), with pool price 1.264628 USDrf per sUSDrf and Euler prices of $1.2755 (sUSDrf) and $1.0104 (USDrf). Checked on the fork: the RealFi USDC pool held 342,325 sUSDrf, worth $392,966 to Euler at 90%, against 304,334 USDC of debt.

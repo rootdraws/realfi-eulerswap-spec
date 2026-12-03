@@ -40,6 +40,9 @@ owner is not chosen yet.
 | The AlphaGrowth Safe, as the wrapper's governor | Set the wrapper's caps and settings, and each USDrf vault's LTV against it | Move the desks' usUSDrf |
 | Anyone | Sell sUSDrf to a desk's pool, directly or through the exit router, and claim matured unstakes into usUSDrf | Buy sUSDrf from a desk's pool |
 
+Pool A's contract has the same two roles: the AlphaGrowth Safe is its admin and replaces its executor, the executor parks
+sUSDrf and opened its pool once, and only the admin takes USDC or sUSDrf out, with nothing owed.
+
 The exit router has no owner and no settings.
 
 ## What we need from RealFi

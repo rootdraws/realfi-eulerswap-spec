@@ -8,7 +8,7 @@
 | Loop vault (Build 1) | Takes USDC, mints and stakes to 3x sUSDrf | Built and tested. |
 | Pool hooks (Build 2) | Two Uniswap v4 Rehypothecation pools, USDrf/USDC and sUSDrf/USDrf.| Built and tested on OpenZeppelin Hooks. |
 | Liquidator (Build 3) | Self-funded through RealFi's instant unstake, in one transaction; sUSDrf collateral against USDrf debt | Built and tested. |
-| EulerSwap pools | Two borrow-to-fill pools for sUSDrf <> USDC, one in each cluster. | Tested on a mainnet fork. |
+| Pool A | A borrow-to-fill sUSDrf <> USDC pool in the RealFi cluster, priced from RealFi's live rate on both sides. | Live on mainnet since 2026-12-03; waits on RealFi's listing. |
 | Exit desks and usUSDrf | One desk per cluster. Each buys sUSDrf for USDrf it borrows from that cluster's USDrf vault, then repays through RealFi's 7-day unstake ([rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf)). | Tested on a mainnet fork. |
 | Fynd | Splits each trade across the pools; hosted by Propeller Heads or self-run ([09](09-routing-fynd.md)) | API usage Proposed for any internal trades / arbitrage. |
 
