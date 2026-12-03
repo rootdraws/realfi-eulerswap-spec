@@ -90,7 +90,7 @@ These addresses exist only on the 2026-12-02 copy, so their mainnet addresses wi
 
 | Document | Where |
 |---|---|
-| usUSDrf: code, deploy steps and the Safe batch | [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/b0e9c80) |
+| usUSDrf: code, deploy steps and the Safe batch | [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/246ae1a) |
 | Audit notes, roles and findings | [`RealFiStructures/docs/AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/AUDIT-NOTES.md) |
 | Alerts and emergency controls | [`RealFiStructures/docs/RISK-ALERTS.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/RISK-ALERTS.md) |
 | Deploy parameters | [`RealFiStructures/docs/DEPLOY.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/DEPLOY.md) |

@@ -365,11 +365,11 @@ def main():
     step("Seven days later the desks repay",
          "Seven days pass, the unstake pays out USDrf, and each exit desk redeems its usUSDrf for that USDrf and repays its own loan.", desk_settle)
 
-    # The owner's way out, once a desk owes nothing: 10 sUSDrf back from the RealFi desk, and its leftover USDrf
+    # The admin Safe's way out, once a desk owes nothing: 10 sUSDrf back from the RealFi desk, and its leftover USDrf
     left = bal(USDRF, XDESK["realfiDesk"])
-    send(DEV, XDESK["realfiDesk"], "unpark(uint256,address)", 10 * 10**6, DEV)
-    if left: send(DEV, XDESK["realfiDesk"], "withdrawIdle(address,address,uint256)", USDRF, DEV, left)
-    print(f"owner took back {usd(bal(SUSDRF, DEV))} sUSDrf and {usd(left)} leftover USDrf from the RealFi desk", flush=True)
+    send(EULER_SAFE, XDESK["realfiDesk"], "unpark(uint256,address)", 10 * 10**6, DEV)
+    if left: send(EULER_SAFE, XDESK["realfiDesk"], "withdrawIdle(address,address,uint256)", USDRF, DEV, left)
+    print(f"the admin Safe took back {usd(bal(SUSDRF, DEV))} sUSDrf and {usd(left)} leftover USDrf from the RealFi desk", flush=True)
 
     json.dump({"block": tip, "desk": XDESK, "steps": STEPS, "unknown": UNKNOWN}, open(os.path.join(HERE, "smoke.json"), "w"), indent=1)
     if UNKNOWN: print("addresses not in any box:", UNKNOWN)

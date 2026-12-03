@@ -56,7 +56,7 @@ RealFi must list each pool and allowlist its owner first.
 ## The exit desks
 
 Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/b0e9c80).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/246ae1a).
 
 | Desk | Borrows USDrf from |
 |---|---|
@@ -66,7 +66,7 @@ Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after R
 1. A seller swaps sUSDrf for USDrf through the desk's pool, at 0.3% under RealFi's rate. The pool refuses USDrf in.
 2. The pool deposits the sUSDrf into usUSDrf for the desk and borrows the USDrf from the desk's vault.
 3. The desk wraps its usUSDrf in the usUSDrf wrapper, which both clusters lend 90% against.
-4. The desk's owner sends the sUSDrf into RealFi's 7-day unstake.
+4. The desk's executor sends the sUSDrf into RealFi's 7-day unstake.
 5. When the unstake pays, the desk redeems its usUSDrf for that USDrf and repays the loan.
 
 The desks use no instant unstake. Their loans raise USDrf utilization in both clusters, and each desk can borrow only
@@ -79,7 +79,8 @@ the idle USDrf in its vault. RealFi must list usUSDrf, both desks, both pools an
 - Sent through the exit router, the swap runs inside one EVC batch, and Euler checks the loan after the wrap. A sale
   then reaches about 9 times the parked sUSDrf: with 215 parked, 1,950 sUSDrf filled and 2,050 failed ([10](10-testing.md)).
 - Either way, a desk can owe about 9 times its parked sUSDrf in total.
-- RealFi allows 64 open unstake requests per address, and usUSDrf is one address, so the desks batch their unstakes.
+- RealFi pays at most 64 matured unstake requests per claim, so usUSDrf claims up to 8 times in one call. Fabio's notes
+  (OPEN-ITEMS E4) record 64 as a cap on open requests; the live sUSDrf took 100 open requests from one address.
 
 ## How a pool tracks RealFi's rate
 
