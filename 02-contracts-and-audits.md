@@ -38,14 +38,14 @@ audit notes cover the design, roles, limits and findings: [`RealFiStructures/doc
 ## Built, not deployed: usUSDrf and the exit desks
 
 These are plain contracts with no proxy, built with solc 0.8.27 and OpenZeppelin 5.1.0 in
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/6716b5f) ([08](08-eulerswap-pools.md) explains them).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfd9aae) ([08](08-eulerswap-pools.md) explains them).
 
 | Contract | What it is |
 |---|---|
-| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/6716b5f/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
+| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
 | usUSDrf wrapper | A standard Euler vault from Euler's factory that holds usUSDrf as collateral; the AlphaGrowth Safe governs it |
-| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/6716b5f/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook. The AlphaGrowth Safe is its admin; a replaceable executor runs its daily calls |
-| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/6716b5f/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
+| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook. The AlphaGrowth Safe is its admin; a replaceable executor runs its daily calls |
+| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
 
 ## Reviews
 
