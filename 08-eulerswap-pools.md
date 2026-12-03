@@ -48,13 +48,12 @@ At 90%, the borrow limit, a 2.2% fall in Euler's sUSDrf price reaches liquidatio
 ## Repaying pool A's loan without buyers
 
 Buyers of sUSDrf repay pool A's USDC loan. Without them, anyone can repay it straight into eUSDC-143, and the AlphaGrowth
-Safe then takes the freed sUSDrf out of pool A. Pool A cannot unstake its sUSDrf itself. RealFi must list pool A's
-contract and its pool before any sUSDrf moves.
+Safe then takes the freed sUSDrf out of pool A. Pool A cannot unstake its sUSDrf itself.
 
 ## The exit desks
 
 Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/3d198a8).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/2424b1e).
 
 | Desk | Borrows USDrf from |
 |---|---|
@@ -71,7 +70,9 @@ Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after R
 While RealFi pauses unstake requests, the desks refuse sales.
 
 The desks use no instant unstake. Their loans raise USDrf utilization in both clusters, and each desk can borrow only
-the idle USDrf in its vault. RealFi must list usUSDrf, both desks, both pools and the exit router.
+the idle USDrf in its vault. RealFi's access list is not restricted today. If RealFi restricts it, eight of our addresses must be listed: usUSDrf,
+both desks, both desk pools, the exit router, pool A's contract and pool A's pool. A copy of Ethereum with the list
+restricted proved those eight, and no others; the request to RealFi is [`realfi-listing.md`](https://github.com/rootdraws/usUSDrf/blob/main/requests/realfi-listing.md).
 
 ## What an exit desk earns
 
@@ -93,13 +94,13 @@ the loan grew to 997.32 USDrf, and 2.68 USDrf stayed with the desk.
 - Either way, a desk can owe about 9 times its parked sUSDrf in total.
 - The limits are 90% borrow and 92% liquidation, as for sUSDrf. Because each sale unstakes inside itself, RealFi owes
   a fixed amount of USDrf for everything a desk bought. On a fork a desk at 98% of its limit lost its lenders nothing
-  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/docs/ltv-study.md)).
+  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/2424b1e/docs/ltv-study.md)).
 - RealFi pays at most 64 matured unstake requests per claim, so usUSDrf claims up to 8 times in one call. Fabio's notes
   (OPEN-ITEMS E4) record 64 as a cap on open requests; the live sUSDrf took 100 open requests from one address.
 
 ## How pool A tracks RealFi's rate
 
-Pool A's contract owns its Euler account and is its pool's hook ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/SusdrfUsdcPool.sol)).
+Pool A's contract owns its Euler account and is its pool's hook ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/2424b1e/src/SusdrfUsdcPool.sol)).
 It reads RealFi's live rate on every trade, counting one USDrf as one USDC.
 
 - A seller of sUSDrf gets the live rate less 0.3%, and a buyer pays the live rate plus 0.3%. Pool A never trades below

@@ -30,8 +30,8 @@
 - It pays from the account's deposit first, then borrows ([`FundsLib.sol` L41-L65](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/libraries/FundsLib.sol#L41-L65). Euler checks the loan at the end.
 - Each exit desk is its own pool's swap hook. Its `getFee` prices each sale at RealFi's live rate less 0.3% and refuses USDrf
   in, and its `afterSwap` wraps the usUSDrf the sale left with the desk, sends the sale's sUSDrf into RealFi's
-  7-day unstake, and moves the pool's ceiling when the rate rises ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/SusdrfExitDesk.sol)).
+  7-day unstake, and moves the pool's ceiling when the rate rises ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/2424b1e/src/SusdrfExitDesk.sol)).
 - Pool A's contract is its pool's hook. Its `getFee` prices a sale at RealFi's live rate less 0.3% and a purchase at
   the rate plus 0.3%, and its `afterSwap` refuses a sale that leaves its loan above 80% of its collateral, then moves the pool's
   price to the live rate
-  ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/SusdrfUsdcPool.sol)).
+  ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/2424b1e/src/SusdrfUsdcPool.sol)).
