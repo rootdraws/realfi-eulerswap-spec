@@ -60,7 +60,8 @@ the Rehypothecation hooks?
 
 A router quotes an exit desk's pool like any Uniswap v4 pool that sells sUSDrf for USDrf, with the desk's pool as its
 hook. The seller never holds usUSDrf. A sale larger than 90% of the desk's parked sUSDrf goes through the exit router
-instead ([08](08-eulerswap-pools.md)). The desks' pools also come from the v2 factory, so hosted Fynd needs the same
+instead ([08](08-eulerswap-pools.md)). The exit router sells into either pool A too; the seller names the pool, and the
+router keeps no list of pools. The desks' pools also come from the v2 factory, so hosted Fynd needs the same
 change to route them.
 
 ## Fynd's license
