@@ -22,7 +22,7 @@ Chain values were read at block 26,496,053 (2026-11-25). Code citations link to 
 | Repo | Contents | Version |
 |---|---|---|
 | [alphagrowth/RealFiStructures](https://github.com/alphagrowth/RealFiStructures) (private, access on request) | Builds 1 to 3, services and audit notes | `fb29ef6` |
-| [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf) (private, access on request) | usUSDrf, the exit desks, the exit router and their Safe batch | `cfb29c3` |
+| [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf) (private, access on request) | usUSDrf, the exit desks, the exit router and their Safe batch | `b0e9c80` |
 | [euler-xyz/euler-swap](https://github.com/euler-xyz/euler-swap) | EulerSwap v2 | `dd936d2` |
 | [propeller-heads/tycho-execution](https://github.com/propeller-heads/tycho-execution) | Tycho router | `c4ed9eb` |
 | [propeller-heads/fynd](https://github.com/propeller-heads/fynd) | Fynd route finder | `c7ec565` |

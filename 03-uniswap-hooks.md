@@ -29,4 +29,4 @@
 - It needs the input paid in before the swap ([L111](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/UniswapHook.sol#L111)); Fynd's router does ([09](09-routing-fynd.md)).
 - It pays from the account's deposit first, then borrows ([`FundsLib.sol` L41-L65](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/libraries/FundsLib.sol#L41-L65). Euler checks the loan at the end.
 - Each exit desk is its own pool's swap hook. Its `getFee` charges 0.3% on sUSDrf in and refuses USDrf in, and its
-  `afterSwap` wraps the usUSDrf the sale left with the desk ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/cfb29c3/src/SusdrfExitDesk.sol)).
+  `afterSwap` wraps the usUSDrf the sale left with the desk ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/b0e9c80/src/SusdrfExitDesk.sol)).

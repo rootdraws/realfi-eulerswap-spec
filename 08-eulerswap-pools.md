@@ -56,7 +56,7 @@ RealFi must list each pool and allowlist its owner first.
 ## The exit desks
 
 Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfb29c3).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/b0e9c80).
 
 | Desk | Borrows USDrf from |
 |---|---|

@@ -24,5 +24,5 @@ Euler reads each feed through its audited `ChainlinkOracle` adapter, which rejec
 - RealFi can book a loss with no cap in code (open item E33). The monitor alerts on every loss (`SUSDRF_LOSS`).
 - Each cluster's router prices usUSDrf as the sUSDrf it holds and the usUSDrf wrapper as the usUSDrf it holds, so both
   come from the sUSDrf feed. The AlphaGrowth Safe sets this with two calls per router
-  ([`safe-payloads/README.md`](https://github.com/rootdraws/usUSDrf/blob/cfb29c3/safe-payloads/README.md)).
+  ([`safe-payloads/README.md`](https://github.com/rootdraws/usUSDrf/blob/b0e9c80/safe-payloads/README.md)).
 - A stale feed also stops the exit desks' sales, because each sale borrows. Their repayments still work.

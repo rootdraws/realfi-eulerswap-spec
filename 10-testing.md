@@ -36,7 +36,7 @@ The RealFiStructures unit, fork, fuzz, invariant and Sepolia suites are listed i
 ## Exit desk test, 2026-12-02
 
 The test ran on a copy of Ethereum at block 26,547,295, with the contracts in
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfb29c3). [`sources/exit-desk/README.md`](sources/exit-desk/README.md)
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/b0e9c80). [`sources/exit-desk/README.md`](sources/exit-desk/README.md)
 has the steps to rerun it.
 
 1. The AlphaGrowth deployer staked its real 600 USDrf, lent its real 450 USDC to eUSDC-143 and opened the RealFi
@@ -64,6 +64,9 @@ and through the exit router (`router_test.py`).
 | 1,000 sUSDrf | | 997.00 USDrf |
 | 1,950 sUSDrf | | 1,944.15 USDrf |
 | 2,050 sUSDrf | | Fails Euler's collateral check |
+
+The usUSDrf repo also carries 18 fork tests of each contract's rules, run against the live RealFi and Euler contracts
+([`test/ExitDesk.fork.t.sol`](https://github.com/rootdraws/usUSDrf/blob/b0e9c80/test/ExitDesk.fork.t.sol)). All 18 pass.
 
 ### Differences from mainnet
 
