@@ -8,7 +8,8 @@
 | Loop vault (Build 1) | Takes USDC, mints and stakes to 3x sUSDrf | Built and tested. |
 | Pool hooks (Build 2) | Two Uniswap v4 Rehypothecation pools, USDrf/USDC and sUSDrf/USDrf.| Built and tested on OpenZeppelin Hooks. |
 | Liquidator (Build 3) | Self-funded through RealFi's instant unstake, in one transaction; sUSDrf collateral against USDrf debt | Built and tested. |
-| EulerSwap pools | Four borrow-to-fill pools: sUSDrf <> USDC and sUSDrf <> USDrf in each cluster. | Tested on a mainnet fork. |
+| EulerSwap pools | Two borrow-to-fill pools for sUSDrf <> USDC, one in each cluster. | Tested on a mainnet fork. |
+| Exit desks and usUSDrf | One desk per cluster. Each buys sUSDrf for USDrf it borrows from that cluster's USDrf vault, then repays through RealFi's 7-day unstake ([rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf)). | Tested on a mainnet fork. |
 | Fynd | Splits each trade across the pools; hosted by Propeller Heads or self-run ([09](09-routing-fynd.md)) | API usage Proposed for any internal trades / arbitrage. |
 
 ## Why the pools borrow to fill trades
@@ -19,3 +20,15 @@
 - Fynd splits a large order across the pools in one Uniswap v4 transaction.
 - The pools' sUSDrf keeps earning while they hold it. The loans clear when USDC buyers take that sUSDrf, and a looping
   flow supplies those buyers.
+
+## How the exit desks work
+
+- A seller swaps sUSDrf for USDrf through a desk's pool, an ordinary Uniswap v4 pool, and never holds usUSDrf.
+- The pool deposits the sUSDrf into usUSDrf for the desk and borrows the USDrf from resting supply in the cluster's
+  USDrf vault. The desk holds its usUSDrf in a standard Euler vault, which both clusters accept as collateral.
+- The desk sends the sUSDrf into RealFi's 7-day unstake. When it pays out, the USDrf repays the loan.
+- The desks need no instant unstake, so they add an exit beside RealFi's instant redemption. Their borrowing raises
+  USDrf utilization in both clusters.
+- One sale borrows only against usUSDrf the desk already holds: 90% of it, less what it owes.
+- Before mainnet, the AlphaGrowth Euler Safe signs one batch that prices usUSDrf and lets both USDrf vaults lend 90%
+  against it, and RealFi lists usUSDrf, both desks and both pools.
