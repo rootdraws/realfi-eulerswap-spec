@@ -39,15 +39,15 @@ audit notes cover the design, roles, limits and findings: [`RealFiStructures/doc
 
 These went live on Ethereum on 2026-12-03 ([11](11-references.md) has the addresses). They wait on the AlphaGrowth
 Safe's batch and RealFi's listings. They are plain contracts with no proxy, built with solc 0.8.27 and OpenZeppelin 5.1.0 in
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/4917421) ([08](08-eulerswap-pools.md) explains them).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/3d198a8) ([08](08-eulerswap-pools.md) explains them).
 
 | Contract | What it is |
 |---|---|
-| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/4917421/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
+| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
 | usUSDrf wrapper | A standard Euler vault from Euler's factory that holds usUSDrf as collateral; the AlphaGrowth Safe governs it |
-| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/4917421/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook. The AlphaGrowth Safe is its admin; a replaceable executor runs its daily calls |
-| [`SusdrfUsdcPool`](https://github.com/rootdraws/usUSDrf/blob/4917421/src/SusdrfUsdcPool.sol) (pool A) | Pool A's contract: owns its Euler account and EulerSwap pool, and prices both sides from RealFi's live rate |
-| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/4917421/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
+| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook. The AlphaGrowth Safe is its admin; a replaceable executor runs its daily calls |
+| [`SusdrfUsdcPool`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/SusdrfUsdcPool.sol) (pool A) | Pool A's contract: owns its Euler account and EulerSwap pool, and prices both sides from RealFi's live rate |
+| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
 
 ## Reviews
 

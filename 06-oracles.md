@@ -24,8 +24,8 @@ Euler reads each feed through its audited `ChainlinkOracle` adapter, which rejec
 - RealFi can book a loss with no cap in code (open item E33). The monitor alerts on every loss (`SUSDRF_LOSS`).
 - Each cluster's router prices usUSDrf as the sUSDrf it holds and the usUSDrf wrapper as the usUSDrf it holds, so both
   come from the sUSDrf feed. The AlphaGrowth Safe sets this with two calls per router
-  ([`safe-payloads/README.md`](https://github.com/rootdraws/usUSDrf/blob/4917421/safe-payloads/README.md)).
+  ([`safe-payloads/README.md`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/safe-payloads/README.md)).
 - A stale feed also stops the exit desks' sales, because each sale borrows. Their repayments still work.
 - On 2026-12-01 at 13:53 UTC (block 26,535,684) RealFi's sUSDrf rate fell 21%, from 1.268127 to 1.000451. Euler priced
   sUSDrf 26.8% too high for 10 to 20 minutes, until RedStone posted. Every loan against sUSDrf carries that risk; the
-  exit desks' study measures it ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/4917421/docs/ltv-study.md)).
+  exit desks' study measures it ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/3d198a8/docs/ltv-study.md)).
