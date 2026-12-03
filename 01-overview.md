@@ -14,8 +14,8 @@
 
 ## Why the pools borrow to fill trades
 
-- The pools fill sUSDrf <> USDC and sUSDrf <> USDrf trades by borrowing, alongside the Rehypothecation pools and the
-  instant redemption vault.
+- The pools fill sUSDrf <> USDC trades and the exit desks fill sales of sUSDrf for USDrf, both by borrowing, alongside
+  the Rehypothecation pools and the instant redemption vault.
 - Idle USDC in the RealFi cluster or the AlphaGrowth RWA cluster backs every sale of sUSDrf into USDC.
 - Fynd splits a large order across the pools in one Uniswap v4 transaction.
 - The pools' sUSDrf keeps earning while they hold it. The loans clear when USDC buyers take that sUSDrf, and a looping

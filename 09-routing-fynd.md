@@ -56,6 +56,13 @@ Propeller Heads can add the v2 factory and the `euler_v2` tag, which our own cop
 self-hosted Tycho and Fynd with that change routes the pools. One question remains for Propeller Heads: can Fynd simulate
 the Rehypothecation hooks?
 
+## Reaching the exit desks
+
+A router quotes an exit desk's pool like any Uniswap v4 pool that sells sUSDrf for USDrf, with the desk's pool as its
+hook. The seller never holds usUSDrf. A sale larger than 90% of the desk's parked sUSDrf goes through the exit router
+instead ([08](08-eulerswap-pools.md)). The desks' pools also come from the v2 factory, so hosted Fynd needs the same
+change to route them.
+
 ## Fynd's license
 
 A firm that trades its own capital through Fynd owes Propeller Heads nothing. A firm that charges others for routing

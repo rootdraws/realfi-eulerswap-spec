@@ -3,3 +3,8 @@ cache/
 broadcast/
 *.log
 *.boot.out
+lib/
+__pycache__/
+sources/exit-desk/smoke.json
+sources/exit-desk/pools.txt
+sources/exit-desk/flows.html

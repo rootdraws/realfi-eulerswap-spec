@@ -1,0 +1,7 @@
+[profile.default]
+src = "script"
+libs = ["lib"]
+remappings = ["forge-std/=lib/forge-std/src/"]
+solc = "0.8.27"
+via_ir = true
+optimizer = true

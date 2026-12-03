@@ -4,7 +4,7 @@
 |---|---|---|---|
 | `USDrfPoolHook` + `USDrfPoolTreasury` | USDrf/USDC | OZ `ReHypothecationHook` v1.3.0-rc.0 | No |
 | `SUSDrfPoolHook` + `SUSDrfPoolTreasury` | sUSDrf/USDrf | OZ `ReHypothecationHook` v1.3.0-rc.0 | No |
-| EulerSwap v2 `UniswapHook` | the four pools in [08](08-eulerswap-pools.md) | Euler | Yes ([02](02-contracts-and-audits.md)) |
+| EulerSwap v2 `UniswapHook` | the two sUSDrf <> USDC pools and the two exit desk pools in [08](08-eulerswap-pools.md) | Euler | Yes ([02](02-contracts-and-audits.md)) |
 
 ## Building on OZ Hooks:
 
@@ -28,3 +28,5 @@
 - The hook accepts only its own pool and refuses v4 liquidity and donations ([L125-L145](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/UniswapHook.sol#L125-L145)).
 - It needs the input paid in before the swap ([L111](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/UniswapHook.sol#L111)); Fynd's router does ([09](09-routing-fynd.md)).
 - It pays from the account's deposit first, then borrows ([`FundsLib.sol` L41-L65](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/libraries/FundsLib.sol#L41-L65). Euler checks the loan at the end.
+- Each exit desk is its own pool's swap hook. Its `getFee` charges 0.3% on sUSDrf in and refuses USDrf in, and its
+  `afterSwap` wraps the usUSDrf the sale left with the desk ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/cfb29c3/src/SusdrfExitDesk.sol)).

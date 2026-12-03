@@ -32,3 +32,44 @@ These results come from the run at block 26,495,709 on 2026-11-25.
 
 The RealFiStructures unit, fork, fuzz, invariant and Sepolia suites are listed in its README, and
 [`AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/AUDIT-NOTES.md) maps each property to its test.
+
+## Exit desk test, 2026-12-02
+
+The test ran on a copy of Ethereum at block 26,547,295, with the contracts in
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfb29c3). [`sources/exit-desk/README.md`](sources/exit-desk/README.md)
+has the steps to rerun it.
+
+1. The AlphaGrowth deployer staked its real 600 USDrf, lent its real 450 USDC to eUSDC-143 and opened the RealFi
+   sUSDrf <> USDC pool with 170 sUSDrf.
+2. It deployed usUSDrf, the wrapper, both exit desks with their pools and the exit router, and parked 215 sUSDrf in each desk.
+3. RealFi's admin listed the new addresses, and the AlphaGrowth Safe sent its six-call batch exactly as
+   `scripts/payloads.py` writes it.
+4. A lender deposited 300 USDrf in eUSDrf-2 and 1,500 USDrf in eUSDrf-1.
+
+| Trade | Result |
+|---|---|
+| Sell 75 sUSDrf to the RealFi desk | 74.78 USDrf, borrowed from eUSDrf-2 |
+| Sell 180 sUSDrf to the RWA desk | 179.46 USDrf, borrowed from eUSDrf-1 |
+| Sell 1,000 sUSDrf to the RWA desk through the exit router | 997 USDrf in one transaction |
+| Seven days later, settle both desks | RealFi's unstake paid 1,255 USDrf; the desks repaid 74.89 and 1,177.72 USDrf and owe nothing |
+| The owner takes back 10 sUSDrf and the RealFi desk's leftover USDrf | Done |
+
+A second run compared the same desk, with 215 sUSDrf parked and 3,000 USDrf lent to eUSDrf-1, straight through Uniswap
+and through the exit router (`router_test.py`).
+
+| Sale | Straight through Uniswap | Through the exit router |
+|---|---|---|
+| 180 sUSDrf | 179.46 USDrf | |
+| 400 sUSDrf | Fails | 398.80 USDrf |
+| 1,000 sUSDrf | | 997.00 USDrf |
+| 1,950 sUSDrf | | 1,944.15 USDrf |
+| 2,050 sUSDrf | | Fails Euler's collateral check |
+
+### Differences from mainnet
+
+- The lender's and the test depositor's balances were written into the copy. The test trader's sUSDrf came from staking
+  written USDrf, so RealFi holds real USDrf behind every sUSDrf in the test.
+- The test signed as RealFi's admin and as the AlphaGrowth Safe. On mainnet they send the listings and the batch.
+- The copy jumped 7 days ahead before the last step. After the jump Euler's feeds read as stale, which blocks borrowing
+  but not repayment.
+- The deployer paid its own gas at 0.1 gwei from its real ETH.

@@ -35,10 +35,23 @@ audit notes cover the design, roles, limits and findings: [`RealFiStructures/doc
 | 2. Pool hooks | [`hooks/USDrfPool{Hook,Treasury}.sol`](https://github.com/alphagrowth/RealFiStructures/tree/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/hooks), [`hooks/SUSDrfPool{Hook,Treasury}.sol`](https://github.com/alphagrowth/RealFiStructures/tree/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/hooks), `JitPoolQuoter.sol`, [`hooks/vendor/oz-uniswap-hooks/`](https://github.com/alphagrowth/RealFiStructures/tree/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/hooks/vendor/oz-uniswap-hooks) |
 | 3. Liquidator | [`liquidator/RealFiLiquidator.sol`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/liquidator/RealFiLiquidator.sol) |
 
+## Built, not deployed: usUSDrf and the exit desks
+
+These are plain contracts with no proxy, built with solc 0.8.27 and OpenZeppelin 5.1.0 in
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfb29c3) ([08](08-eulerswap-pools.md) explains them).
+
+| Contract | What it is |
+|---|---|
+| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/cfb29c3/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
+| usUSDrf wrapper | A standard Euler vault from Euler's factory that holds usUSDrf as collateral; the AlphaGrowth Safe governs it |
+| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/cfb29c3/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook |
+| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/cfb29c3/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
+
 ## Reviews
 
 | Code | Reports |
 |---|---|
+| usUSDrf, exit desks, exit router | No audit and no internal review yet. Tested on a copy of Ethereum ([10](10-testing.md)). |
 | Builds 1 to 3 | No external audit. Internal reviews Oct 24 to Nov 18: 91 findings (3 H, 7 M, 39 L, 42 I), all H fixed; register in [`AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/AUDIT-NOTES.md) section 8. Slither Oct 28. |
 | Euler Vault Kit | [`euler-vault-kit/audits`](https://github.com/euler-xyz/euler-vault-kit/tree/master/audits): Certora, ChainSecurity, Spearbit, OpenZeppelin, Omniscia, Enigma Dark, yAudit, Cantina |
 | Euler price adapters | [`euler-price-oracle/audits`](https://github.com/euler-xyz/euler-price-oracle/tree/master/audits): ChainSecurity, OpenZeppelin, Spearbit, Omniscia, yAudit, BailSec, Electisec, Cantina |

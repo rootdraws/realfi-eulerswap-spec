@@ -3,7 +3,8 @@
 ## AlphaGrowth Safe [`0x4f894Bfc9481110278C356adE1473eBe2127Fd3C`](https://etherscan.io/address/0x4f894Bfc9481110278C356adE1473eBe2127Fd3C)
 
 - Any 3 of its 9 owners can sign. It has no timelock, module or guard on Ethereum.
-- It governs all five vaults and both routers, and it receives the interest fee.
+- It governs all five vaults and both routers, and it receives the interest fee. It will also govern the usUSDrf
+  wrapper.
 - Its governor powers set oracles, LTVs, caps, rates and fees ([`Governance.sol`](https://github.com/euler-xyz/euler-vault-kit/blob/93a1de491531e54cbbcf0e5c8cacfe558f924867/src/EVault/modules/Governance.sol#L220-L398)). None of them can move
   deposits or collateral.
 
@@ -29,6 +30,16 @@ Roles are defined in [`AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStr
 
 Each account's owner sets its pool's price, fee, curve and managers ([`EulerSwapManagement.sol`](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/EulerSwapManagement.sol#L139-L165)). The mainnet
 owner is not chosen yet.
+
+## Exit desks
+
+| Who | Can | Cannot |
+|---|---|---|
+| The deployer, as each desk's owner | Park sUSDrf as the desk's collateral, start its unstakes, settle its loan, open its pool, and take out parked sUSDrf and leftover USDrf | Take out collateral while the desk owes USDrf |
+| The AlphaGrowth Safe, as the wrapper's governor | Set the wrapper's caps and settings, and each USDrf vault's LTV against it | Move the desks' usUSDrf |
+| Anyone | Sell sUSDrf to a desk's pool, directly or through the exit router, and claim matured unstakes into usUSDrf | Buy sUSDrf from a desk's pool |
+
+The exit router has no owner and no settings.
 
 ## What we need from RealFi
 

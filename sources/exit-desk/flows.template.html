@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealFi capital flows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a test report Root reads to check the copy behaves like mainnet
+   IDEA a flow bench: every transfer from the smoke test pours through the contracts it touched
+   PICTURE the system as columns of contracts, with each step's real token transfers moving between them
+   COLOUR AlphaGrowth night: #0A0A0A ground, grey ramp, USDC blue, USDrf cream, sUSDrf lime
+   TYPE Inter Tight for names and figures, Roboto for text
+   LAYOUT title and step rail, the flow bench full width, then the step's transfers beside the balances */
+:root{color-scheme:dark;--bg:#0A0A0A;--ink:#F5F2EA;--mid:#C8C8C8;--dim:#979797;--line:#292929;--panel:#131313;--zone:#101010;--usdc:#4C93FF;--usdrf:#F5F2EA;--susdrf:#BFFF36;--usus:#FFB347}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3vw,44px) max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,46px);text-wrap:balance}
+h2{font-size:22px;margin-bottom:12px}
+.lede{color:var(--mid);max-width:68ch;margin:12px 0 0}
+.rail{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 6px}
+.rail button,.play{flex:none;font:500 14px/1.2 Roboto,sans-serif;color:var(--mid);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-height:44px;cursor:pointer;text-align:left}
+.rail button:hover{color:var(--ink);border-color:#444}
+.rail button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.rail button span{display:block;font-size:12px;color:inherit;opacity:.7}
+.play{color:var(--bg);background:var(--susdrf);border-color:var(--susdrf);font-weight:500}
+button:focus-visible{outline:2px solid var(--susdrf);outline-offset:2px}
+.says{font-family:"Inter Tight",sans-serif;font-size:clamp(18px,2vw,22px);font-weight:500;margin:14px 0 4px;max-width:80ch}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:14px;margin:6px 0 10px}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bench{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bench svg{display:block;width:100%;min-width:980px;height:auto}
+svg text{font-family:"Inter Tight",sans-serif}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--dim);font-weight:400;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #1c1c1c;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tok{white-space:nowrap}
+.up{color:var(--susdrf)}
+.empty{color:var(--dim);padding:12px 8px}
+ul.plain{margin:0;padding-left:18px;color:var(--mid)}
+ul.plain li{margin:6px 0}
+code{font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+.note{color:var(--dim);font-size:14px;max-width:90ch}
+.top{display:flex;flex-direction:column;height:100svh}
+.head{padding-block:14px 8px}
+.head h1{font-size:clamp(22px,2.2vw,30px)}
+.head .lede{margin-top:4px;font-size:14px}
+.head .rail{padding:10px 0 4px;gap:6px}
+.head .rail button,.head .play{padding:7px 10px;min-height:38px;font-size:13px}
+.head .rail button span{display:inline;font-size:12px;margin-left:6px}
+.head .says{font-size:clamp(15px,1.4vw,18px);margin:8px 0 2px}
+.head .keys{margin:2px 0 0;font-size:13px}
+.top .bench{flex:1;min-height:0}
+.top .bench svg{width:100%;height:100%;min-width:0}
+@media(max-width:700px),(max-height:520px){.top{height:auto}.top .bench svg{min-width:900px;height:auto}}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+<section class="band head">
+ <div class="wrap">
+  <h1>Smoke test of the RealFi system on a copy of Ethereum</h1>
+  <p class="lede" id="lede"></p>
+  <div class="rail" id="rail" role="toolbar" aria-label="Test steps"></div>
+  <p class="says" id="says"></p>
+  <div class="keys"><span><i style="background:var(--usdc)"></i>USDC</span><span><i style="background:var(--usdrf)"></i>USDrf</span><span><i style="background:var(--susdrf)"></i>sUSDrf</span><span><i style="background:var(--usus)"></i>usUSDrf</span><span>Each dot stream is one token transfer recorded on the copy, in the order it happened.</span></div>
+ </div>
+</section>
+<div class="bench" id="bench"><svg id="fig" role="img" aria-label="Token transfers between the contracts for the selected test step"></svg></div>
+</div>
+<section class="band">
+ <div class="wrap cols">
+  <div><h2>Transfers in this step</h2><div style="overflow-x:auto"><table><thead><tr><th>From</th><th>To</th><th class="n">Amount</th></tr></thead><tbody id="flows"></tbody></table></div></div>
+  <div><h2>Balances after this step</h2><div style="overflow-x:auto"><table><thead><tr><th>Contract</th><th>Holding</th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody id="state"></tbody></table></div></div>
+ </div>
+</section>
+<section class="band" style="border-top:1px solid var(--line)">
+ <div class="wrap cols">
+  <div>
+   <h2>What the test found</h2>
+   <ul class="plain" id="found"></ul>
+  </div>
+  <div>
+   <h2>Fabio's contracts on the copy</h2>
+   <ul class="plain" id="parts"></ul>
+  </div>
+ </div>
+ <div class="wrap"><p class="note" id="cover"></p></div>
+</section>
+<script>
+{
+const DATA = __DATA__;
+const PARTS = __PARTS__;
+const steps = DATA.steps;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => { const a = Math.abs(v); return a >= 10000 ? (v/1000).toLocaleString("en-US",{maximumFractionDigits:1}) + "k" : v.toLocaleString("en-US",{maximumFractionDigits:2}); };
+const COLOR = {USDC:"var(--usdc)", USDrf:"var(--usdrf)", sUSDrf:"var(--susdrf)", usUSDrf:"var(--usus)"};
+const HEX = {USDC:"#4C93FF", USDrf:"#F5F2EA", sUSDrf:"#BFFF36", usUSDrf:"#FFB347"};
+
+// Columns of the bench, left to right; each box: id, name, figure line from the state after the step.
+const COLS = [
+ {w:170, title:"Wallets", boxes:[["trader","Test trader",s=>""],["lender","Test lender",s=>"Lends USDrf to RealFi"],["depositor","Test depositor",s=>""],["xrouter","Exit router",s=>"Sells in one Euler batch"],["dev","Dev wallet",s=>"Seeds pool A and desks"]]},
+ {w:150, title:"Uniswap v4", boxes:[["pm","Uniswap v4 PoolManager",s=>"Settles every swap"]], tall:true},
+ {w:215, title:"Pools and the loop vault", boxes:[
+   ["uni1","Uniswap pool USDC/USDrf",s=>`${fmt(s.uni1.USDC)} USDC, ${fmt(s.uni1.USDrf)} USDrf`],
+   ["uni2","Uniswap pool sUSDrf/USDrf",s=>`${fmt(s.uni2.USDrf)} USDrf, ${fmt(s.uni2.sUSDrf)} sUSDrf`],
+   ["esA","EulerSwap pool A",s=>`${fmt(s.esA["sUSDrf collateral"])} sUSDrf, owes ${fmt(s.esA["USDC owed"])} USDC`],
+   ["xdesk1","RealFi exit desk",s=>`${fmt(s.xdesk1["usUSDrf collateral"])} usUSDrf, owes ${fmt(s.xdesk1["USDrf owed"])}`],
+   ["xdesk2","RWA exit desk",s=>`${fmt(s.xdesk2["usUSDrf collateral"])} usUSDrf, owes ${fmt(s.xdesk2["USDrf owed"])}`],
+   ["loop","Loop vault",s=>`${fmt(s.loop["sUSDrf posted"])} sUSDrf, owes ${fmt(s.loop["USDrf owed"])}`]]},
+ {w:190, title:"RealFi and idle USDC", boxes:[["mint","RealFi mint",s=>"Takes USDC, issues USDrf"],["stake","RealFi staking",s=>`${fmt(s.stake["sUSDrf supply"])} sUSDrf issued`],["desk","RealFi StakeDesk",s=>`${s.desk["instant unstake list"]} on the instant unstake list`],["ush","usUSDrf vault",s=>`${fmt(s.ush["sUSDrf held"])} sUSDrf, ${fmt(s.ush["USDrf in the unstake"])} unstaking`],["wacore","waCoreUSDC vault",s=>"Holds the pool's idle USDC"]]},
+ {w:200, title:"Euler", groups:[["Euler RealFi group",["rfUSDC","rfUSDrf","rfSUSDrf"]],["Euler RWA group",["rwaUSDC","rwaUSDrf","rwaSUSDrf"]],["Both groups lend against it",["wrap"]]], boxes:[
+   ["rfUSDC","USDC vault",s=>`${fmt(s.rfUSDC.cash)} idle, ${fmt(s.rfUSDC.borrowed)} lent`],
+   ["rfUSDrf","USDrf vault",s=>`${fmt(s.rfUSDrf.cash)} idle, ${fmt(s.rfUSDrf.borrowed)} lent`],
+   ["rfSUSDrf","sUSDrf collateral vault",s=>`${fmt(s.rfSUSDrf.held)} sUSDrf held`],
+   ["rwaUSDC","USDC vault",s=>`${fmt(s.rwaUSDC.cash)} idle, ${fmt(s.rwaUSDC.borrowed)} lent`],
+   ["rwaUSDrf","USDrf vault",s=>`${fmt(s.rwaUSDrf.cash)} idle, ${fmt(s.rwaUSDrf.borrowed)} lent`],
+   ["rwaSUSDrf","sUSDrf collateral vault",s=>`${fmt(s.rwaSUSDrf.held)} sUSDrf held`],
+   ["wrap","usUSDrf wrapper",s=>`${fmt(s.wrap["usUSDrf held"])} usUSDrf held`]]}];
+const NAME = {}; COLS.forEach(c => c.boxes.forEach(b => NAME[b[0]] = b[1]));
+NAME.rfUSDC = "Euler RealFi USDC vault"; NAME.rfUSDrf = "Euler RealFi USDrf vault"; NAME.rfSUSDrf = "Euler RealFi sUSDrf vault";
+NAME.rwaUSDC = "Euler RWA USDC vault"; NAME.rwaUSDrf = "Euler RWA USDrf vault"; NAME.rwaSUSDrf = "Euler RWA sUSDrf vault"; NAME.wrap = "usUSDrf wrapper";
+
+const W = 1400, BODY = 590, LANE = 15, BW = 220, BH = 52, TOP = 50;
+const H = BODY + 18 + LANE * 7;
+const POS = {};
+{ const gap = (W - 50 - COLS.reduce((a, c) => a + c.w, 0)) / (COLS.length - 1); let x = 20; COLS.forEach(c => { c.x = x; x += c.w + gap; }); }
+COLS.forEach(c => {
+  if (c.tall) { POS[c.boxes[0][0]] = {x:c.x, y:TOP, w:c.w, h:BODY-TOP-30}; return; }
+  const n = c.boxes.length, gi = id => c.groups ? c.groups.findIndex(g => g[1].includes(id)) : 0, extra = c.groups ? 40 * (c.groups.length - 1) : 0;
+  const gap = (BODY - TOP - 30 - n*BH - extra) / Math.max(n - 1, 1);
+  c.boxes.forEach((b, i) => { POS[b[0]] = {x:c.x, y:TOP + i*(BH+gap) + (c.groups ? 40 * gi(b[0]) : 0) + (c.groups ? 20 : 0), w:c.w, h:BH}; });
+});
+
+const svg = document.getElementById("fig");
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+let cur = 0, anim = null, playing = null;
+
+function anchor(a, b, off) {
+  const A = POS[a], B = POS[b], ac = A.y + A.h/2, bc = B.y + B.h/2;
+  const ay = A.h > 200 ? Math.min(Math.max(bc, A.y + 30), A.y + A.h - 30) : ac;
+  const by = B.h > 200 ? Math.min(Math.max(ac, B.y + 30), B.y + B.h - 30) : bc;
+  let x1, x2;
+  if (B.x > A.x) { x1 = A.x + A.w; x2 = B.x; } else if (B.x < A.x) { x1 = A.x; x2 = B.x + B.w; } else { x1 = A.x + A.w; x2 = B.x + B.w; }
+  const dx = A.x === B.x ? 70 : (x2 - x1) * 0.45;
+  return `M${x1},${ay + off} C${x1 + dx},${ay + off} ${x2 - dx},${by + off} ${x2},${by + off}`;
+}
+
+const COLOF = {}; COLS.forEach((c, i) => c.boxes.forEach(b => COLOF[b[0]] = i));
+const right = i => COLS[i].x + COLS[i].w;
+const gapX = (i, dir) => dir > 0 ? (right(i) + COLS[i + 1].x - (COLS[i + 1].groups ? 10 : 0)) / 2 : (right(i - 1) + COLS[i].x - (COLS[i].groups ? 10 : 0)) / 2;
+function rounded(pts, r) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];
+    const a = Math.min(r, Math.hypot(x - px, y - py) / 2), b = Math.min(r, Math.hypot(nx - x, ny - y) / 2);
+    const ux = Math.sign(x - px), uy = Math.sign(y - py), vx = Math.sign(nx - x), vy = Math.sign(ny - y);
+    d += ` L${x - ux * a},${y - uy * a} Q${x},${y} ${x + vx * b},${y + vy * b}`;
+  }
+  const z = pts[pts.length - 1]; return d + ` L${z[0]},${z[1]}`;
+}
+function laneRoute(a, b, k, n) {
+  const A = POS[a], B = POS[b], ca = COLOF[a], cb = COLOF[b], dir = cb > ca ? 1 : -1, off = (k - (n - 1) / 2) * 7;
+  const ay = A.h > 200 ? A.y + A.h - 24 - k * 9 : A.y + A.h / 2 + off / 2, by = B.h > 200 ? B.y + B.h - 24 - k * 9 : B.y + B.h / 2 + off / 2;
+  const x1 = dir > 0 ? A.x + A.w : A.x, x2 = dir > 0 ? B.x : B.x + B.w;
+  const g1 = gapX(ca, dir) + off, g2 = gapX(cb, -dir) + off, ly = BODY + 14 + k * LANE;
+  return {d: rounded([[x1, ay], [g1, ay], [g1, ly], [g2, ly], [g2, by], [x2, by]], 10), label: [(g1 + g2) / 2, ly - 5]};
+}
+
+function draw() {
+  const st = steps[cur], s = st.state;
+  let out = `<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5a5a5a"/></marker></defs>`;
+  COLS.forEach(c => {
+    out += `<text x="${c.x}" y="22" fill="#979797" font-size="15">${esc(c.title)}</text>`;
+    (c.groups || []).forEach(([g, ids]) => {
+      const a = POS[ids[0]], z = POS[ids[ids.length - 1]];
+      out += `<rect x="${c.x - 10}" y="${a.y - 28}" width="${c.w + 20}" height="${z.y + z.h - a.y + 38}" rx="8" fill="#101010" stroke="#1f1f1f"/><text x="${c.x}" y="${a.y - 10}" fill="#979797" font-size="13">${esc(g)}</text>`;
+    });
+  });
+  // Edges sit behind the boxes; a pair moving both ways splits into two lanes.
+  const pairs = {};
+  st.flows.forEach(f => { const k = [f.from, f.to].sort().join("|"); pairs[k] = (pairs[k] || 0) + 1; });
+  const seen = {};
+  const kept = st.flows.filter(f => POS[f.from] && POS[f.to]);
+  const longs = kept.filter(f => Math.abs(COLOF[f.from] - COLOF[f.to]) > 1);
+  const edges = kept.map((f, i) => {
+    if (Math.abs(COLOF[f.from] - COLOF[f.to]) > 1) { const r = laneRoute(f.from, f.to, longs.indexOf(f), longs.length); return {...f, i, d: r.d, label: r.label}; }
+    const k = [f.from, f.to].sort().join("|"); seen[k] = (seen[k] || 0) + 1;
+    const off = pairs[k] > 1 ? (seen[k] === 1 ? -9 : 9) : 0;
+    return {...f, i, d: anchor(f.from, f.to, off)};
+  });
+  out += `<g id="edges">` + edges.map(e => `<path id="e${e.i}" d="${e.d}" fill="none" stroke="${HEX[e.token]}" stroke-opacity=".28" stroke-width="${Math.min(2 + Math.log10(e.amount + 1) * 2.2, 9).toFixed(1)}" marker-end="url(#ah)"/>`).join("") + `</g><g id="dots"></g>`;
+  out += Object.entries(POS).map(([id, p]) => {
+    const box = COLS.flatMap(c => c.boxes).find(b => b[0] === id), fig = box[2](s), hot = edges.some(e => e.from === id || e.to === id) || (cur > 0 && id === "desk" && s.desk["instant unstake list"] !== steps[cur - 1].state.desk["instant unstake list"]);
+    if (p.h > 200) return `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10" fill="#131313" stroke="${hot ? "#5a5a5a" : "#292929"}"/><text x="${p.x + p.w/2}" y="${p.y + p.h/2 - 6}" text-anchor="middle" fill="#F5F2EA" font-size="15" font-weight="600">Uniswap v4</text><text x="${p.x + p.w/2}" y="${p.y + p.h/2 + 14}" text-anchor="middle" fill="#F5F2EA" font-size="15" font-weight="600">PoolManager</text><text x="${p.x + p.w/2}" y="${p.y + p.h/2 + 36}" text-anchor="middle" fill="#979797" font-size="12">Settles every swap</text>`;
+    return `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" fill="#131313" stroke="${hot ? "#5a5a5a" : "#292929"}"/><text x="${p.x + 12}" y="${p.y + (fig ? 22 : 31)}" fill="#F5F2EA" font-size="16" font-weight="600">${esc(box[1])}</text>` + (fig ? `<text x="${p.x + 12}" y="${p.y + 41}" fill="#A8A8A8" font-size="13.5">${esc(fig)}</text>` : "");
+  }).join("");
+  out += `<g id="labels"></g>`;
+  svg.innerHTML = out;
+  start(edges);
+  table(st);
+}
+
+function start(edges) {
+  cancelAnimationFrame(anim);
+  const dots = svg.querySelector("#dots"), labels = svg.querySelector("#labels");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const paths = edges.map(e => { const p = svg.querySelector("#e" + e.i); return {e, p, len: p.getTotalLength()}; });
+  // Amount labels sit at each edge's midpoint, on the ground colour so lines never cut them.
+  // Each amount label goes at the point nearest the edge's middle where it clears every box and every other label.
+  const rects = Object.values(POS).map(r => ({x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8}));
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const placed = [];
+  labels.innerHTML = paths.map(({e, p, len}) => {
+    const txt = fmt(e.amount) + " " + e.token, w = txt.length * 7 + 6;
+    if (e.label) return `<text x="${e.label[0]}" y="${e.label[1]}" text-anchor="middle" font-size="13" fill="${HEX[e.token]}" stroke="#0A0A0A" stroke-width="4" paint-order="stroke">${esc(txt)}</text>`;
+    let best = null;
+    for (const t of [.5,.42,.58,.34,.66,.26,.74,.18,.82,.12,.88]) {
+      const m = p.getPointAtLength(len * t);
+      for (const dy of [-21, 5]) {
+        const r = {x: m.x - w/2, y: m.y + dy, w, h: 16};
+        if (!rects.some(b => hit(r, b)) && !placed.some(b => hit(r, b))) { best = {x: m.x, y: m.y + dy + 21}; placed.push(r); break; }
+      }
+      if (best) break;
+    }
+    if (!best) return "";
+    return `<text x="${best.x}" y="${best.y - 9}" text-anchor="middle" font-size="13" fill="${HEX[e.token]}" stroke="#0A0A0A" stroke-width="4" paint-order="stroke">${esc(txt)}</text>`;
+  }).join("");
+  const per = paths.map(({e}) => Math.max(3, Math.min(12, Math.round(2 + Math.log10(e.amount + 1) * 3))));
+  dots.innerHTML = paths.map(({e}, k) => Array.from({length: per[k]}, () => `<circle r="3.6" fill="${HEX[e.token]}" opacity="0"/>`).join("")).join("");
+  const circles = [...dots.children];
+  if (reduce) { let c = 0; paths.forEach(({p, len}, k) => { for (let j = 0; j < per[k]; j++, c++) { const pt = p.getPointAtLength(len * (j + .5) / per[k]); circles[c].setAttribute("cx", pt.x); circles[c].setAttribute("cy", pt.y); circles[c].setAttribute("opacity", ".9"); } }); return; }
+  const STAG = 0.7, TRAVEL = 1.6, cycle = paths.length * STAG + TRAVEL + 0.8, t0 = performance.now();
+  const tick = now => {
+    const t = ((now - t0) / 1000) % cycle; let c = 0;
+    paths.forEach(({p, len}, k) => {
+      for (let j = 0; j < per[k]; j++, c++) {
+        const u = (t - k * STAG - j * (TRAVEL / per[k]) * 0.5) / TRAVEL;
+        const el = circles[c];
+        if (u < 0 || u > 1) { el.setAttribute("opacity", "0"); continue; }
+        const pt = p.getPointAtLength(len * u);
+        el.setAttribute("cx", pt.x.toFixed(1)); el.setAttribute("cy", pt.y.toFixed(1)); el.setAttribute("opacity", ".95");
+      }
+    });
+    anim = requestAnimationFrame(tick);
+  };
+  anim = requestAnimationFrame(tick);
+}
+
+function table(st) {
+  document.getElementById("says").textContent = st.says;
+  document.getElementById("flows").innerHTML = st.flows.length ? st.flows.map(f => `<tr><td>${esc(NAME[f.from] || f.from)}</td><td>${esc(NAME[f.to] || f.to)}</td><td class="n"><span class="tok" style="color:${COLOR[f.token]}">${esc(fmt(f.amount) + " " + f.token)}</span></td></tr>`).join("") : `<tr><td colspan="3" class="empty">No transfers yet. Pick a step to see its transfers.</td></tr>`;
+  const prev = cur ? steps[cur - 1].state : null, rows = [];
+  for (const [box, vals] of Object.entries(st.state)) for (const [k, v] of Object.entries(vals)) {
+    const d = prev ? v - prev[box][k] : 0;
+    if (k === "USDrf held") continue;
+    if (!prev || Math.abs(d) >= 0.05) rows.push(`<tr><td>${esc(NAME[box] || box)}</td><td>${esc(k)}</td><td class="n">${esc(fmt(v))}</td><td class="n">${prev ? `<span class="${d > 0 ? "up" : ""}">${d > 0 ? "+" : ""}${esc(fmt(d))}</span>` : ""}</td></tr>`);
+  }
+  document.getElementById("state").innerHTML = rows.join("") || `<tr><td colspan="4" class="empty">No balance changed in this step.</td></tr>`;
+}
+
+function select(i) {
+  cur = i;
+  [...document.querySelectorAll("#rail button[data-i]")].forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === i)));
+  draw();
+}
+
+const rail = document.getElementById("rail");
+rail.innerHTML = `<button class="play" id="play" type="button">Play all steps</button>` + steps.map((s, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(s.title)}<span>${i ? "Step " + i : "Before the test"}</span></button>`).join("");
+rail.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "play") {
+    if (playing) { clearInterval(playing); playing = null; b.textContent = "Play all steps"; return; }
+    b.textContent = "Stop"; let i = cur >= steps.length - 1 ? 1 : cur + 1; select(i);
+    playing = setInterval(() => { i++; if (i >= steps.length) { clearInterval(playing); playing = null; b.textContent = "Play all steps"; return; } select(i); }, 9000);
+    return;
+  }
+  if (playing) { clearInterval(playing); playing = null; document.getElementById("play").textContent = "Play all steps"; }
+  select(+b.dataset.i);
+});
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight" && cur < steps.length - 1) select(cur + 1); if (e.key === "ArrowLeft" && cur > 0) select(cur - 1); });
+
+const last = steps[steps.length - 1].state, loopIdx = steps.findIndex(s => s.title.startsWith("Loop")), loopStep = steps[loopIdx].state;
+const lev = (loopStep.loop["sUSDrf posted"] / (loopStep.loop["sUSDrf posted"] - loopStep.loop["USDrf owed"])).toFixed(2); // sUSDrf is 1.000 USDrf
+const sum = (st, from) => st.flows.filter(f => f.from === from).reduce((a, f) => a + f.amount, 0);
+const sellA = steps.find(s => s.title.startsWith("EulerSwap pool A sells")), buy1 = steps.find(s => s.title.startsWith("RealFi exit desk buys")), buy2 = steps.find(s => s.title.startsWith("RWA exit desk buys")), viaRouter = steps.find(s => s.title.startsWith("Exit router sells")), deskPay = steps.find(s => s.title.startsWith("Seven days"));
+const sumTo = (st, from, to) => st.flows.filter(f => f.from === from && f.to === to).reduce((a, f) => a + f.amount, 0);
+document.getElementById("lede").textContent = `Each step is a real transaction on a copy of Ethereum taken at block ${DATA.block.toLocaleString("en-US")}. The copy runs every contract Fabio deployed, plus pool A and the two exit desks.`;
+document.getElementById("found").innerHTML = [
+  `The loop vault reached ${lev}x. It borrowed ${fmt(sum(steps[loopIdx], "rfUSDrf"))} USDrf from the test lender's 300 USDrf in RealFi's USDrf vault.`,
+  `On mainnet that vault holds ${fmt(steps[0].state.rfUSDrf.cash)} USDrf today. The loop vault cannot pass about 1.1x until someone lends it USDrf.`,
+  `Pool A paid ${fmt(sum(sellA, "rfUSDC"))} USDC for 300 sUSDrf, all borrowed from the ${fmt(steps[1].state.rfUSDC.cash)} USDC the dev wallet lent to RealFi's USDC vault. RealFi's USDC vault held no other USDC.`,
+  `Pool A's buy-back repaid its whole loan. Pool A kept ${fmt(last.esA["sUSDrf collateral"] - steps[1].state.esA["sUSDrf collateral"])} sUSDrf from its 0.3% fee.`,
+  `The RealFi exit desk paid ${fmt(sum(buy1, "rfUSDrf"))} USDrf at once for 75 sUSDrf. It borrowed from RealFi's USDrf vault, the vault the loop also borrows from.`,
+  `The RWA exit desk paid ${fmt(sum(buy2, "rwaUSDrf"))} USDrf at once for 180 sUSDrf. Sent straight through Uniswap, one sale can borrow only against sUSDrf the desk already holds: with 215 parked, about 193 USDrf.`,
+  `Through the exit router, one sale of 1,000 sUSDrf paid ${fmt(sum(viaRouter, "rwaUSDrf"))} USDrf. Euler checked the loan after the desk wrapped that sale's sUSDrf, so the sale backed its own loan.`,
+  `Seven days later RealFi's unstake paid ${fmt(sumTo(deskPay, "stake", "ush"))} USDrf into usUSDrf. The desks repaid ${fmt(sumTo(deskPay, "xdesk1", "rfUSDrf"))} and ${fmt(sumTo(deskPay, "xdesk2", "rwaUSDrf"))} USDrf and owe nothing.`,
+  `No exit desk uses instant unstake. RealFi lists usUSDrf, the desks and their pools. The AlphaGrowth Euler Safe's six calls let both USDrf vaults lend 90% against the wrapper.`,
+  `The loop vault unwound ${fmt(sum(steps.find(s => s.title.startsWith("Loop vault unwinds")), "loop"))} USDrf of its loan through instant unstake. Its RealFi adapter is already on RealFi's list on mainnet.`,
+  `Both Uniswap pools filled their swaps by minting or staking through RealFi, as their hooks are built to do.`
+].map(t => `<li>${esc(t)}</li>`).join("");
+document.getElementById("parts").innerHTML = PARTS.map(([n, a]) => `<li>${esc(n)}: <code>${esc(a)}</code></li>`).join("");
+document.getElementById("cover").textContent = "The dev wallet's 450 USDC and 600 USDrf are its real balances. The test lender's and test depositor's balances were written into the copy; the test trader's sUSDrf came from staking written USDrf, so RealFi holds the USDrf behind it. RealFi's admin listed pool A, usUSDrf, both exit desks and their pools, the exit router, the test trader and the test lender; the AlphaGrowth Euler Safe ran its six-call batch from the usUSDrf repo; the loop vault's admin approved the test depositor. Each would do the same on mainnet. The dev wallet paid its own gas at 0.1 gwei, and the copy jumps 7 days ahead before the last step.";
+const h = /^#step-([0-9]+)$/.exec(location.hash); select(h && +h[1] < steps.length ? +h[1] : 1);
+}
+</script>
+</body>
+</html>

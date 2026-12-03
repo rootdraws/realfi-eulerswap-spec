@@ -7,10 +7,8 @@ on its own EVC sub-account.
 
 | Pool | Pair | Borrows from |
 |---|---|---|
-| RealFi A | sUSDrf <> USDC | eUSDC-143 |
-| RealFi B | sUSDrf <> USDrf | eUSDrf-2 |
-| RWA A | sUSDrf <> USDC | eUSDC-69 |
-| RWA B | sUSDrf <> USDrf | eUSDrf-1 |
+| RealFi | sUSDrf <> USDC | eUSDC-143 |
+| RWA | sUSDrf <> USDC | eUSDC-69 |
 
 A sale of sUSDrf to a pool is paid with a loan. A purchase of sUSDrf from a pool repays it.
 
@@ -44,7 +42,6 @@ sUSDrf:[^health]
 | Pool | 90% LTV | 80% LTV |
 |---|---|---|
 | sUSDrf <> USDC | 98k sUSDrf ($126k) | 236k sUSDrf ($301k) |
-| sUSDrf <> USDrf | 110k sUSDrf ($140k) | 248k sUSDrf ($316k) |
 
 At 90%, the borrow limit, a 2.2% fall in Euler's sUSDrf price reaches liquidation.
 
@@ -52,10 +49,37 @@ At 90%, the borrow limit, a 2.2% fall in Euler's sUSDrf price reaches liquidatio
 
 | Loan | The pool's owner | Time |
 |---|---|---|
-| USDrf | Unstakes the sUSDrf | 7 days, or immediate through RealFi's permissioned instant unstake vault |
-| USDC | Unstakes, then redeems the USDrf for USDC | The same, plus RealFi Safe approval of the redemption, with no SLA ([`OPEN-ITEMS.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/OPEN-ITEMS.md) E7) |
+| USDC | Unstakes, then redeems the USDrf for USDC | 7 days, or at once through RealFi's instant unstake list, plus RealFi Safe approval of the redemption, with no SLA ([`OPEN-ITEMS.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/OPEN-ITEMS.md) E7) |
 
 RealFi must list each pool and allowlist its owner first.
+
+## The exit desks
+
+Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfb29c3).
+
+| Desk | Borrows USDrf from |
+|---|---|
+| RealFi | eUSDrf-2, which the loop vault also borrows from |
+| RWA | eUSDrf-1, where the Uniswap sUSDrf/USDrf pool parks its USDrf |
+
+1. A seller swaps sUSDrf for USDrf through the desk's pool, at 0.3% under RealFi's rate. The pool refuses USDrf in.
+2. The pool deposits the sUSDrf into usUSDrf for the desk and borrows the USDrf from the desk's vault.
+3. The desk wraps its usUSDrf in the usUSDrf wrapper, which both clusters lend 90% against.
+4. The desk's owner sends the sUSDrf into RealFi's 7-day unstake.
+5. When the unstake pays, the desk redeems its usUSDrf for that USDrf and repays the loan.
+
+The desks use no instant unstake. Their loans raise USDrf utilization in both clusters, and each desk can borrow only
+the idle USDrf in its vault. RealFi must list usUSDrf, both desks, both pools and the exit router.
+
+## How large an exit desk sale can be
+
+- Sent straight through Uniswap, a sale is checked by Euler before the desk wraps its sUSDrf. So it can borrow 90% of
+  the usUSDrf the desk already holds, less 10% of what the desk owes: about 193 USDrf with 215 sUSDrf parked.
+- Sent through the exit router, the swap runs inside one EVC batch, and Euler checks the loan after the wrap. A sale
+  then reaches about 9 times the parked sUSDrf: with 215 parked, 1,950 sUSDrf filled and 2,050 failed ([10](10-testing.md)).
+- Either way, a desk can owe about 9 times its parked sUSDrf in total.
+- RealFi allows 64 open unstake requests per address, and usUSDrf is one address, so the desks batch their unstakes.
 
 ## How a pool tracks RealFi's rate
 
