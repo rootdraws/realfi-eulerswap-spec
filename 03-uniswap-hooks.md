@@ -29,4 +29,5 @@
 - It needs the input paid in before the swap ([L111](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/UniswapHook.sol#L111)); Fynd's router does ([09](09-routing-fynd.md)).
 - It pays from the account's deposit first, then borrows ([`FundsLib.sol` L41-L65](https://github.com/euler-xyz/euler-swap/blob/dd936d2baaacb9064cf919b1fb45ecaa002d2751/src/libraries/FundsLib.sol#L41-L65). Euler checks the loan at the end.
 - Each exit desk is its own pool's swap hook. Its `getFee` prices each sale at RealFi's live rate less 0.3% and refuses USDrf
-  in, and its `afterSwap` wraps the usUSDrf the sale left with the desk and moves the pool's ceiling when the rate rises ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/08123e0/src/SusdrfExitDesk.sol)).
+  in, and its `afterSwap` wraps the usUSDrf the sale left with the desk, sends the sale's sUSDrf into RealFi's
+  7-day unstake, and moves the pool's ceiling when the rate rises ([`SusdrfExitDesk.sol`](https://github.com/rootdraws/usUSDrf/blob/6716b5f/src/SusdrfExitDesk.sol)).

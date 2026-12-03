@@ -325,12 +325,12 @@ def main():
 
     k1x = (SUSDRF, USDRF, 0, 1, XDESK["realfiPool"])
     step("RealFi exit desk buys sUSDrf",
-         "A trader sells 75 sUSDrf to the RealFi group's exit desk, which borrows USDrf from RealFi's USDrf vault, the vault the loop also borrows from.",
+         "A trader sells 75 sUSDrf to the RealFi group's exit desk, which borrows the USDrf from RealFi's USDrf vault and unstakes the sUSDrf in the same transaction.",
          lambda: swap(k1x, True, SUSDRF, USDRF, 75 * 10**6))
 
     k2x = (SUSDRF, USDRF, 0, 1, XDESK["rwaPool"])
     step("RWA exit desk buys sUSDrf",
-         "A trader sells 180 sUSDrf to the RWA group's exit desk, which borrows the USDrf from the RWA USDrf vault and parks the sUSDrf in usUSDrf.",
+         "A trader sells 180 sUSDrf to the RWA group's exit desk, which borrows the USDrf from the RWA USDrf vault and unstakes the sUSDrf in the same transaction.",
          lambda: swap(k2x, True, SUSDRF, USDRF, 180 * 10**6))
 
     give_susdrf(TRADER, 1000 * 10**6)  # setup: real sUSDrf for the router sale
@@ -339,17 +339,11 @@ def main():
         send(TRADER, XDESK["router"], "sell((address,address,uint24,int24,address),uint256,uint256,address)",
              f"({SUSDRF},{USDRF},0,1,{XDESK['rwaPool']})", 1000 * 10**6, 0, TRADER)
     step("Exit router sells 1,000 sUSDrf to the RWA desk",
-         "A trader sells 1,000 sUSDrf through the exit router, which runs the swap in one Euler batch so the sale's own sUSDrf backs its loan.", router_sale)
+         "A trader sells 1,000 sUSDrf through the exit router, which runs the swap in one Euler batch so the sale's own sUSDrf backs its loan; the desk unstakes it at once.", router_sale)
 
     step("EulerSwap pool A buys back",
          "A trader buys sUSDrf from pool A with 300 USDC, and the USDC repays pool A's loan.",
          lambda: swap(ka, False, USDC, SUSDRF, 300 * 10**6))
-
-    def desk_unstake():
-        send(DEV, XDESK["realfiDesk"], "startUnstake(uint256)", 75 * 10**6)
-        send(DEV, XDESK["rwaDesk"], "startUnstake(uint256)", 1180 * 10**6)
-    step("Exit desks start RealFi's 7-day unstake",
-         "Each exit desk sends the sUSDrf it just bought into RealFi's 7-day unstake; their base sUSDrf stays parked.", desk_unstake)
 
     def loop_unwind():
         rf, eu = cast("format-bytes32-string", "realfi"), cast("format-bytes32-string", "euler")
