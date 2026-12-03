@@ -54,7 +54,7 @@ contract and its pool before any sUSDrf moves.
 ## The exit desks
 
 Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/684db56).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/926120b).
 
 | Desk | Borrows USDrf from |
 |---|---|
@@ -93,20 +93,22 @@ the loan grew to 997.32 USDrf, and 2.68 USDrf stayed with the desk.
 - Either way, a desk can owe about 9 times its parked sUSDrf in total.
 - The limits are 90% borrow and 92% liquidation, as for sUSDrf. Because each sale unstakes inside itself, RealFi owes
   a fixed amount of USDrf for everything a desk bought. On a fork a desk at 98% of its limit lost its lenders nothing
-  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/684db56/docs/ltv-study.md)).
+  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/926120b/docs/ltv-study.md)).
 - RealFi pays at most 64 matured unstake requests per claim, so usUSDrf claims up to 8 times in one call. Fabio's notes
   (OPEN-ITEMS E4) record 64 as a cap on open requests; the live sUSDrf took 100 open requests from one address.
 
 ## How pool A tracks RealFi's rate
 
-Pool A's contract owns its Euler account and is its pool's hook ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/684db56/src/SusdrfUsdcPool.sol)).
+Pool A's contract owns its Euler account and is its pool's hook ([`SusdrfUsdcPool.sol`](https://github.com/rootdraws/usUSDrf/blob/926120b/src/SusdrfUsdcPool.sol)).
 It reads RealFi's live rate on every trade, counting one USDrf as one USDC.
 
 - A seller of sUSDrf gets the live rate less 0.3%, and a buyer pays the live rate plus 0.3%. Pool A never trades below
   value in either direction, whichever way the rate moved.
-- The hook can only add a fee to the pool's fixed price. After a move, the first trade on the stale side may get a price
-  that favours pool A, and that trade moves the fixed price to the live rate.
-- Pool A keeps the sUSDrf it buys, for its buyers, so its loan moves with RealFi's rate. On a fork, fully borrowed and
-  hit by a 21% fall, its USDC lender (AlphaGrowth, 415 USDC) was $43.30 short.
+- The hook can only add a fee to the pool's fixed price. When the rate moves past that price, the stale side is refused
+  until any trade, or anyone calling `reanchor()`, moves the price to the live rate.
+- Pool A keeps the sUSDrf it buys, for its buyers, so its loan moves with RealFi's rate. It refuses any sale that leaves
+  its loan above 80% of its collateral. On a fork at that cap, a 21% fall left its USDC lender (AlphaGrowth, 415 USDC)
+  $1.90 short on a $199.40 loan.
+- With the 50 sUSDrf AlphaGrowth parks, pool A takes about 200 sUSDrf of sales. Selling all 415 USDC needs about 100 parked.
 
 [^health]: Own sUSDrf = sUSDrf bought × (0.997 × pool price × debt price / (loan level × Euler's sUSDrf price) − 1), with pool price 1.264628 USDrf per sUSDrf and Euler prices of $1.2755 (sUSDrf) and $1.0104 (USDrf). Checked on the fork: the RealFi USDC pool held 342,325 sUSDrf, worth $392,966 to Euler at 90%, against 304,334 USDC of debt.
