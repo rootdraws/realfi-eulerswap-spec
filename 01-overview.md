@@ -29,6 +29,7 @@
 - The desk sends the sUSDrf into RealFi's 7-day unstake. When it pays out, the USDrf repays the loan.
 - The desks need no instant unstake, so they add an exit beside RealFi's instant redemption. Their borrowing raises
   USDrf utilization in both clusters.
-- One sale borrows only against usUSDrf the desk already holds: 90% of it, less what it owes.
+- Sent through our `ExitRouter`, Euler checks a sale's loan after the desk wraps that sale's sUSDrf, so one sale can
+  reach about 9 times the sUSDrf the desk keeps parked. Sent straight through Uniswap, it can reach 90% of it.
 - Before mainnet, the AlphaGrowth Euler Safe signs one batch that prices usUSDrf and lets both USDrf vaults lend 90%
-  against it, and RealFi lists usUSDrf, both desks and both pools.
+  against it, and RealFi lists usUSDrf, both desks, both pools and the router.
