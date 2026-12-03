@@ -56,7 +56,7 @@ RealFi must list each pool and allowlist its owner first.
 ## The exit desks
 
 Each cluster has an exit desk for sUSDrf holders who want USDrf now, not after RealFi's 7-day unstake. The code is
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfd9aae).
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/ced8356).
 
 | Desk | Borrows USDrf from |
 |---|---|
@@ -95,7 +95,7 @@ the loan grew to 997.32 USDrf, and 2.68 USDrf stayed with the desk.
 - Either way, a desk can owe about 9 times its parked sUSDrf in total.
 - The limits are 90% borrow and 92% liquidation, as for sUSDrf. Because each sale unstakes inside itself, RealFi owes
   a fixed amount of USDrf for everything a desk bought. On a fork a desk at 98% of its limit lost its lenders nothing
-  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/docs/ltv-study.md)).
+  through a 21% fall in RealFi's rate ([`ltv-study.md`](https://github.com/rootdraws/usUSDrf/blob/ced8356/docs/ltv-study.md)).
 - RealFi pays at most 64 matured unstake requests per claim, so usUSDrf claims up to 8 times in one call. Fabio's notes
   (OPEN-ITEMS E4) record 64 as a cap on open requests; the live sUSDrf took 100 open requests from one address.
 

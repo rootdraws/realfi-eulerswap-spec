@@ -72,25 +72,25 @@ sub-account listed beside it.
 | RWA, sUSDrf <> USDC | `0xaE77E5B69Ef6BffaD81f9c1AE92E560Eb0D928a8` | `0x000000000000000000000000000000000000aA09` |
 | RWA, sUSDrf <> USDrf | `0x2E01bE201f33B7E70Ff6ba2C29d7641Cf6f768a8` | `0x000000000000000000000000000000000000Aa0A` |
 
-## usUSDrf on the copy
+## usUSDrf and the exit desks
 
-These addresses exist only on the 2026-12-02 copy, so their mainnet addresses will differ.
+Deployed 2026-12-03. They wait on the AlphaGrowth Safe's batch and RealFi's listings.
 
-| Contract | Address on the copy |
+| Contract | Address |
 |---|---|
-| usUSDrf | `0x056d85dFFec662372B2e9f22d7588AcC2CD73a75` |
-| usUSDrf wrapper | `0x6BcC2101b1c19da53D4D7E3a8dC3Bf31cD5a04A5` |
-| RealFi exit desk | `0x769DBc8d0CA2D8066c3E7a11f4C4D51a93611A3C` |
-| RealFi exit desk pool | `0xa899Fc569cB4e256758EcF3C74d7EA2aefC2A8A8` |
-| RWA exit desk | `0xC966DBe388bedEede4CE1A1aa4AEe7Cc47AbA679` |
-| RWA exit desk pool | `0xaA25b8f55Cc6c25eB667FD542789bA2d76ea28a8` |
-| Exit router | `0x74594f3CAc8B43DAF148c8ff5323C40440F18284` |
+| usUSDrf | [`0x3baA7E1568079E241F1165ED6B88B5023EA04a67`](https://etherscan.io/address/0x3baA7E1568079E241F1165ED6B88B5023EA04a67) |
+| usUSDrf wrapper | [`0x6BcC2101b1c19da53D4D7E3a8dC3Bf31cD5a04A5`](https://etherscan.io/address/0x6BcC2101b1c19da53D4D7E3a8dC3Bf31cD5a04A5) |
+| RealFi exit desk | [`0x201e508C73CB618394a83cC5B5A21470A76a6B5B`](https://etherscan.io/address/0x201e508C73CB618394a83cC5B5A21470A76a6B5B) |
+| RealFi exit desk pool | [`0x64e0264e48f7bb566d95F6fB95c894BB25a6e8A8`](https://etherscan.io/address/0x64e0264e48f7bb566d95F6fB95c894BB25a6e8A8) |
+| RWA exit desk | [`0xDc164613B14c7A8f82933CeDd5958475Ac2A1358`](https://etherscan.io/address/0xDc164613B14c7A8f82933CeDd5958475Ac2A1358) |
+| RWA exit desk pool | [`0xa4f77ae815F2c3B6575c95d248f41bc217a928a8`](https://etherscan.io/address/0xa4f77ae815F2c3B6575c95d248f41bc217a928a8) |
+| Exit router | [`0xa44220Ee57Cb879bd842a24696Df06e398601d8F`](https://etherscan.io/address/0xa44220Ee57Cb879bd842a24696Df06e398601d8F) |
 
 ## Documents
 
 | Document | Where |
 |---|---|
-| usUSDrf: code, deploy steps and the Safe batch | [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfd9aae) |
+| usUSDrf: code, deploy steps and the Safe batch | [rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/ced8356) |
 | Audit notes, roles and findings | [`RealFiStructures/docs/AUDIT-NOTES.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/AUDIT-NOTES.md) |
 | Alerts and emergency controls | [`RealFiStructures/docs/RISK-ALERTS.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/RISK-ALERTS.md) |
 | Deploy parameters | [`RealFiStructures/docs/DEPLOY.md`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/docs/DEPLOY.md) |

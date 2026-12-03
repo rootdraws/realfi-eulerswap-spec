@@ -35,17 +35,18 @@ audit notes cover the design, roles, limits and findings: [`RealFiStructures/doc
 | 2. Pool hooks | [`hooks/USDrfPool{Hook,Treasury}.sol`](https://github.com/alphagrowth/RealFiStructures/tree/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/hooks), [`hooks/SUSDrfPool{Hook,Treasury}.sol`](https://github.com/alphagrowth/RealFiStructures/tree/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/hooks), `JitPoolQuoter.sol`, [`hooks/vendor/oz-uniswap-hooks/`](https://github.com/alphagrowth/RealFiStructures/tree/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/hooks/vendor/oz-uniswap-hooks) |
 | 3. Liquidator | [`liquidator/RealFiLiquidator.sol`](https://github.com/alphagrowth/RealFiStructures/blob/fb29ef6d1aab554e78905a6410e03ef03ad00456/contracts/liquidator/RealFiLiquidator.sol) |
 
-## Built, not deployed: usUSDrf and the exit desks
+## Deployed 2026-12-03, not yet priced or listed: usUSDrf and the exit desks
 
-These are plain contracts with no proxy, built with solc 0.8.27 and OpenZeppelin 5.1.0 in
-[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/cfd9aae) ([08](08-eulerswap-pools.md) explains them).
+These went live on Ethereum on 2026-12-03 ([11](11-references.md) has the addresses). They wait on the AlphaGrowth
+Safe's batch and RealFi's listings. They are plain contracts with no proxy, built with solc 0.8.27 and OpenZeppelin 5.1.0 in
+[rootdraws/usUSDrf](https://github.com/rootdraws/usUSDrf/tree/ced8356) ([08](08-eulerswap-pools.md) explains them).
 
 | Contract | What it is |
 |---|---|
-| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
+| [`UnstakingSusdrfVault`](https://github.com/rootdraws/usUSDrf/blob/ced8356/src/UnstakingSusdrfVault.sol) (usUSDrf) | An ERC-4626 vault over sUSDrf that runs RealFi's 7-day unstake and pays out in USDrf |
 | usUSDrf wrapper | A standard Euler vault from Euler's factory that holds usUSDrf as collateral; the AlphaGrowth Safe governs it |
-| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook. The AlphaGrowth Safe is its admin; a replaceable executor runs its daily calls |
-| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/cfd9aae/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
+| [`SusdrfExitDesk`](https://github.com/rootdraws/usUSDrf/blob/ced8356/src/SusdrfExitDesk.sol), one per cluster | Owns an Euler account and an EulerSwap pool, and is the pool's swap hook. The AlphaGrowth Safe is its admin; a replaceable executor runs its daily calls |
+| [`ExitRouter`](https://github.com/rootdraws/usUSDrf/blob/ced8356/src/ExitRouter.sol) | Sells sUSDrf to a desk's pool inside one EVC batch |
 
 ## Reviews
 
